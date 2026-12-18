@@ -1,43 +1,87 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { MapContainer, TileLayer } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
 import type { Activity } from "../../types";
-import { formatDate, formatDuration, formatKm, formatPace } from "../../format";
+import { formatDate, formatDay, formatDuration, formatKm, formatPace } from "../../format";
 import RouteLayer, { type RouteStyle } from "./RouteLayer";
+import { ArrowLeftIcon, CalendarIcon, PauseIcon, PlayIcon, SkipBackIcon, SkipForwardIcon, SlidersIcon } from "./icons";
 import "./Player.css";
 
 const SPEEDS = [1, 2, 5, 10, 25, 50, 100]; // runs per second
 
-// OpenStreetMap tiles need no key; the dark and light looks come from CSS filters.
+const COLOURS = [
+  { name: "Red", value: "#ef4444" },
+  { name: "Orange", value: "#f97316" },
+  { name: "Amber", value: "#fbbf24" },
+  { name: "Green", value: "#22c55e" },
+  { name: "Sky", value: "#38bdf8" },
+  { name: "Blue", value: "#3b82f6" },
+  { name: "Purple", value: "#a855f7" },
+  { name: "Black", value: "#18181b" },
+  { name: "White", value: "#fafafa" },
+];
+
+const DEFAULT_LOOK: RouteStyle = { color: "#ef4444", weight: 2, opacity: 0.45 };
+const DEFAULT_NEWEST = "#a855f7";
+
+// OpenStreetMap tiles need no key; the dark look comes from a CSS filter.
 const OSM = {
   url: "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
   attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
 };
-const COLOURS = [
-  { name: "Sky", value: "#38bdf8" },
-  { name: "Blue", value: "#3b82f6" },
-  { name: "Emerald", value: "#34d399" },
-  { name: "Amber", value: "#fbbf24" },
-  { name: "Rose", value: "#fb7185" },
-  { name: "White", value: "#fafafa" },
-];
-
 const MAP_STYLES = {
-  dark: { label: "Dark", ...OSM, className: "tiles--dark" },
-  light: { label: "Light", ...OSM, className: "tiles--light" },
   osm: { label: "Streets", ...OSM, className: "" },
+  light: { label: "Light", ...OSM, className: "tiles--light" },
+  dark: { label: "Dark", ...OSM, className: "tiles--dark" },
 } as const;
 type MapStyleKey = keyof typeof MAP_STYLES;
+
+const Segmented = <T extends string | number>({
+  options,
+  value,
+  onChange,
+  label,
+}: {
+  options: { value: T; label: string }[];
+  value: T;
+  onChange: (v: T) => void;
+  label: string;
+}) => (
+  <div className="player__segmented" role="group" aria-label={label}>
+    {options.map((o) => (
+      <button key={String(o.value)} aria-pressed={o.value === value} onClick={() => onChange(o.value)}>
+        {o.label}
+      </button>
+    ))}
+  </div>
+);
+
+const Swatches = ({ value, onChange, label }: { value: string; onChange: (v: string) => void; label: string }) => (
+  <div className="player__swatches" role="group" aria-label={label}>
+    {COLOURS.map((c) => (
+      <button
+        key={c.value}
+        title={c.name}
+        aria-label={c.name}
+        aria-pressed={value.toLowerCase() === c.value}
+        style={{ background: c.value }}
+        onClick={() => onChange(c.value)}
+      />
+    ))}
+  </div>
+);
 
 const Player = ({ activities, onExit }: { activities: Activity[]; onExit?: () => void }) => {
   const total = activities.length;
   const [count, setCount] = useState(0);
   const [playing, setPlaying] = useState(true);
   const [speedIndex, setSpeedIndex] = useState(1);
-  const [mapStyle, setMapStyle] = useState<MapStyleKey>("dark");
+  const [mapStyle, setMapStyle] = useState<MapStyleKey>("osm");
   const [follow, setFollow] = useState(true);
-  const [look, setLook] = useState<RouteStyle>({ color: "#38bdf8", weight: 2, opacity: 0.4 });
+  const [look, setLook] = useState<RouteStyle>(DEFAULT_LOOK);
+  const [newest, setNewest] = useState(DEFAULT_NEWEST);
   const [showSettings, setShowSettings] = useState(false);
+  const settingsRef = useRef<HTMLDivElement>(null);
 
   const speed = SPEEDS[speedIndex];
 
@@ -72,16 +116,27 @@ const Player = ({ activities, onExit }: { activities: Activity[]; onExit?: () =>
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if ((e.target as HTMLElement).tagName === "INPUT" && (e.target as HTMLInputElement).type !== "range") return;
-      if (e.code === "Space") { e.preventDefault(); togglePlay(); }
-      else if (e.key === "ArrowRight") step(e.shiftKey ? 10 : 1);
-      else if (e.key === "ArrowLeft") step(e.shiftKey ? -10 : -1);
+      const target = e.target as HTMLInputElement;
+      if (target.tagName === "INPUT" && target.type !== "range") return;
+      if (e.code === "Escape") setShowSettings(false);
+      else if (e.code === "Space" && target.tagName !== "BUTTON") { e.preventDefault(); togglePlay(); }
+      else if (e.key === "ArrowRight" && target.type !== "range") step(e.shiftKey ? 10 : 1);
+      else if (e.key === "ArrowLeft" && target.type !== "range") step(e.shiftKey ? -10 : -1);
       else if (e.key === "+" || e.key === "=") setSpeedIndex((i) => Math.min(SPEEDS.length - 1, i + 1));
       else if (e.key === "-") setSpeedIndex((i) => Math.max(0, i - 1));
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   });
+
+  useEffect(() => {
+    if (!showSettings) return;
+    const onDown = (e: MouseEvent) => {
+      if (settingsRef.current && !settingsRef.current.contains(e.target as Node)) setShowSettings(false);
+    };
+    document.addEventListener("mousedown", onDown);
+    return () => document.removeEventListener("mousedown", onDown);
+  }, [showSettings]);
 
   const jumpToDate = (value: string) => {
     if (!value) return;
@@ -94,6 +149,7 @@ const Player = ({ activities, onExit }: { activities: Activity[]; onExit?: () =>
   const first = activities[0];
   const last = activities[total - 1];
   const tiles = MAP_STYLES[mapStyle];
+  const progress = (value: number, min: number, max: number) => ({ "--p": `${((value - min) / (max - min)) * 100}%` }) as CSSProperties;
 
   return (
     <div className={`player player--${mapStyle}`}>
@@ -106,7 +162,7 @@ const Player = ({ activities, onExit }: { activities: Activity[]; onExit?: () =>
         className="player__map"
       >
         <TileLayer key={mapStyle} url={tiles.url} attribution={tiles.attribution} className={tiles.className} />
-        <RouteLayer activities={activities} count={count} style={look} follow={follow} highlight={mapStyle === "dark" ? "#ffffff" : "#09090b"} />
+        <RouteLayer activities={activities} count={count} style={look} follow={follow} highlight={newest} />
       </MapContainer>
 
       <div className="player__card">
@@ -125,89 +181,127 @@ const Player = ({ activities, onExit }: { activities: Activity[]; onExit?: () =>
           </>
         ) : (
           <>
+            <div className="player__card-date">Ready</div>
             <div className="player__card-name">{total} runs</div>
             <div className="player__card-total">
-              {formatDate(first.start).slice(5, 17)} – {formatDate(last.start).slice(5, 17)}
+              {formatDay(first.start)} to {formatDay(last.start)}
             </div>
           </>
         )}
       </div>
 
-      <div className="player__top-right">
-        {onExit && <button onClick={onExit}>Exit</button>}
-        <button onClick={() => setShowSettings((s) => !s)} aria-expanded={showSettings}>Customise</button>
+      <div className="player__top-right" ref={settingsRef}>
+        <div className="player__pill">
+          {onExit && (
+            <button className="player__ghost" onClick={onExit}>
+              <ArrowLeftIcon /> Exit
+            </button>
+          )}
+          <button
+            className="player__ghost player__icon-btn"
+            onClick={() => setShowSettings((s) => !s)}
+            aria-expanded={showSettings}
+            aria-label="Customise"
+            title="Customise"
+          >
+            <SlidersIcon />
+          </button>
+        </div>
+
+        {showSettings && (
+          <div className="player__settings" role="dialog" aria-label="Customise">
+            <div className="player__setting">
+              <span>Map</span>
+              <Segmented
+                label="Map style"
+                value={mapStyle}
+                onChange={setMapStyle}
+                options={Object.entries(MAP_STYLES).map(([value, s]) => ({ value: value as MapStyleKey, label: s.label }))}
+              />
+            </div>
+            <div className="player__setting player__setting--stack">
+              <span>Routes</span>
+              <Swatches label="Route colour" value={look.color} onChange={(color) => setLook({ ...look, color })} />
+            </div>
+            <div className="player__setting player__setting--stack">
+              <span>Newest run</span>
+              <Swatches label="Newest run colour" value={newest} onChange={setNewest} />
+            </div>
+            <div className="player__setting player__setting--stack">
+              <span>Line width <em>{look.weight}px</em></span>
+              <input className="player__range" type="range" min={1} max={6} step={0.5} value={look.weight}
+                style={progress(look.weight, 1, 6)} onChange={(e) => setLook({ ...look, weight: +e.target.value })} />
+            </div>
+            <div className="player__setting player__setting--stack">
+              <span>Line strength <em>{Math.round(look.opacity * 100)}%</em></span>
+              <input className="player__range" type="range" min={0.1} max={1} step={0.05} value={look.opacity}
+                style={progress(look.opacity, 0.1, 1)} onChange={(e) => setLook({ ...look, opacity: +e.target.value })} />
+            </div>
+            <div className="player__setting">
+              <span>Follow newest run</span>
+              <button className="player__switch" role="switch" aria-checked={follow} onClick={() => setFollow(!follow)} aria-label="Follow newest run" />
+            </div>
+            <button
+              className="player__reset"
+              onClick={() => { setLook(DEFAULT_LOOK); setNewest(DEFAULT_NEWEST); setMapStyle("osm"); setFollow(true); }}
+            >
+              Reset to defaults
+            </button>
+          </div>
+        )}
       </div>
 
-      {showSettings && (
-        <div className="player__settings">
-          <label>Map
-            <select value={mapStyle} onChange={(e) => setMapStyle(e.target.value as MapStyleKey)}>
-              {Object.entries(MAP_STYLES).map(([key, s]) => <option key={key} value={key}>{s.label}</option>)}
-            </select>
-          </label>
-          <label>Line colour
-            <span className="player__swatches">
-              {COLOURS.map((c) => (
-                <button
-                  key={c.value}
-                  title={c.name}
-                  aria-label={c.name}
-                  aria-pressed={look.color === c.value}
-                  style={{ background: c.value }}
-                  onClick={() => setLook({ ...look, color: c.value })}
-                />
-              ))}
-              <input type="color" value={look.color} aria-label="Custom colour" onChange={(e) => setLook({ ...look, color: e.target.value })} />
-            </span>
-          </label>
-          <label>Line width
-            <input type="range" min={1} max={6} step={0.5} value={look.weight} onChange={(e) => setLook({ ...look, weight: +e.target.value })} />
-          </label>
-          <label>Line strength
-            <input type="range" min={0.1} max={1} step={0.05} value={look.opacity} onChange={(e) => setLook({ ...look, opacity: +e.target.value })} />
-          </label>
-          <label className="player__settings-check">
-            <input type="checkbox" checked={follow} onChange={(e) => setFollow(e.target.checked)} /> Follow the newest run
-          </label>
-        </div>
-      )}
-
       <div className="player__bar">
-        <div className="player__buttons">
-          <button onClick={() => step(-1)} aria-label="Previous run" title="Previous (←)">⏮</button>
-          <button className="player__play" onClick={togglePlay} aria-label={playing ? "Pause" : "Play"} title="Play / pause (space)">
-            {playing ? "⏸" : "▶"}
-          </button>
-          <button onClick={() => step(1)} aria-label="Next run" title="Next (→)">⏭</button>
+        <div className="player__timeline">
+          <span className="player__timeline-label">{current ? formatDay(current.start) : "Start"}</span>
+          <input
+            className="player__range player__scrubber"
+            type="range"
+            min={0}
+            max={total}
+            value={count}
+            style={progress(count, 0, total)}
+            aria-label="Position in time"
+            onChange={(e) => { setPlaying(false); setCount(+e.target.value); }}
+          />
+          <span className="player__timeline-label">{count} / {total}</span>
         </div>
 
-        <input
-          className="player__scrubber"
-          type="range"
-          min={0}
-          max={total}
-          value={count}
-          aria-label="Position in time"
-          onChange={(e) => { setPlaying(false); setCount(+e.target.value); }}
-        />
+        <div className="player__controls">
+          <div className="player__transport">
+            <button className="player__ghost player__icon-btn" onClick={() => step(-1)} aria-label="Previous run" title="Previous run (←)">
+              <SkipBackIcon />
+            </button>
+            <button className="player__play" onClick={togglePlay} aria-label={playing ? "Pause" : "Play"} title="Play / pause (space)">
+              {playing ? <PauseIcon /> : <PlayIcon />}
+            </button>
+            <button className="player__ghost player__icon-btn" onClick={() => step(1)} aria-label="Next run" title="Next run (→)">
+              <SkipForwardIcon />
+            </button>
+          </div>
 
-        <label className="player__field">
-          Jump to
-          <input
-            type="date"
-            min={first.start.slice(0, 10)}
-            max={last.start.slice(0, 10)}
-            value={current ? current.start.slice(0, 10) : first.start.slice(0, 10)}
-            onChange={(e) => jumpToDate(e.target.value)}
-          />
-        </label>
+          <div className="player__speed">
+            <span>Speed</span>
+            <Segmented
+              label="Speed in runs per second"
+              value={speedIndex}
+              onChange={setSpeedIndex}
+              options={SPEEDS.map((s, i) => ({ value: i, label: `${s}×` }))}
+            />
+          </div>
 
-        <label className="player__field">
-          Speed
-          <select value={speedIndex} onChange={(e) => setSpeedIndex(+e.target.value)}>
-            {SPEEDS.map((s, i) => <option key={s} value={i}>{s} runs/s</option>)}
-          </select>
-        </label>
+          <label className="player__date">
+            <CalendarIcon />
+            <span>Jump to</span>
+            <input
+              type="date"
+              min={first.start.slice(0, 10)}
+              max={last.start.slice(0, 10)}
+              value={current ? current.start.slice(0, 10) : first.start.slice(0, 10)}
+              onChange={(e) => jumpToDate(e.target.value)}
+            />
+          </label>
+        </div>
       </div>
     </div>
   );

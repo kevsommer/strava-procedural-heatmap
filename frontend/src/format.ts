@@ -25,3 +25,6 @@ export function formatPace(metres: number, seconds: number) {
   const perKm = Math.round(seconds / (metres / 1000));
   return `${Math.floor(perKm / 60)}:${String(perKm % 60).padStart(2, "0")} /km`;
 }
+
+export const formatDay = (iso: string) =>
+  new Date(iso.replace("Z", "")).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
