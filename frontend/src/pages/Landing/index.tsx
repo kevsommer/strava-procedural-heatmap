@@ -12,6 +12,9 @@ const Landing = () => {
         <RouterLink to="/code">
           <button className="c-landing-page__button">Connect with Strava</button>
         </RouterLink>
+        <RouterLink to="/upload">
+          <button className="c-landing-page__button c-landing-page__button--secondary">Upload Strava export</button>
+        </RouterLink>
         <RouterLink to="/demo">
           <button className="c-landing-page__button c-landing-page__button--secondary">Try the demo</button>
         </RouterLink>

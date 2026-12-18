@@ -1,0 +1,36 @@
+.c-upload {
+  min-height: 100vh;
+  box-sizing: border-box;
+  margin: 0 auto;
+  padding: 2rem 1rem;
+  max-width: 640px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1rem;
+  text-align: center;
+}
+
+.c-upload__drop {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 2.5rem 1rem;
+  border: 2px dashed rgba(255, 192, 203, 0.6);
+  border-radius: 14px;
+}
+
+.c-upload__drop--active {
+  background: rgba(255, 192, 203, 0.12);
+}
+
+.c-upload__drop button {
+  background-color: pink;
+  color: #213547;
+  font-weight: bold;
+}
+
+.c-upload__error {
+  color: #ff6b6b;
+}

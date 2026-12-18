@@ -11,6 +11,7 @@ import Auth from "./pages/Auth";
 import Code from "./pages/Code";
 import Landing from "./pages/Landing";
 import Demo from "./pages/Demo";
+import Upload from "./pages/Upload";
 
 function App() {
   const [authToken, setAuthToken] = useState("");
@@ -68,6 +69,10 @@ function App() {
     {
       path: "/demo",
       element: <Demo />,
+    },
+    {
+      path: "/upload",
+      element: <Upload />,
     },
     {
       path: "/code",
