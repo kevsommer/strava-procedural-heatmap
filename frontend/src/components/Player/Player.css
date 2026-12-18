@@ -2,14 +2,20 @@
   position: fixed;
   inset: 0;
   font-family: Inter, system-ui, sans-serif;
-  --panel: rgba(12, 18, 36, 0.84);
-  --panel-text: #f3f5fb;
-  --muted: #98a2bd;
+  --panel: rgba(9, 9, 11, 0.86);
+  --panel-text: #fafafa;
+  --muted: #a1a1aa;
+  --panel-border: rgba(255, 255, 255, 0.1);
+  --invert-bg: #fafafa;
+  --invert-fg: #18181b;
 }
 .player--light, .player--osm {
-  --panel: rgba(255, 255, 255, 0.9);
-  --panel-text: #141a2e;
-  --muted: #5d6783;
+  --panel: rgba(255, 255, 255, 0.92);
+  --panel-text: #09090b;
+  --muted: #71717a;
+  --panel-border: rgba(0, 0, 0, 0.12);
+  --invert-bg: #18181b;
+  --invert-fg: #fafafa;
 }
 .player__map { position: absolute; inset: 0; background: #0a0f1f; }
 .player--light .player__map, .player--osm .player__map { background: #e8e8ea; }
@@ -21,8 +27,9 @@
   background: var(--panel);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
-  border-radius: 14px;
-  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.25);
+  border: 1px solid var(--panel-border);
+  border-radius: 0.75rem;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
 }
 
 .player__card { top: 1rem; left: 1rem; padding: 1rem 1.25rem; min-width: 260px; max-width: calc(100vw - 2rem); }
@@ -49,21 +56,21 @@
   display: flex; align-items: center; gap: 1rem; flex-wrap: wrap;
 }
 .player__buttons { display: flex; gap: 0.4rem; }
-.player__scrubber { flex: 1 1 200px; min-width: 120px; accent-color: var(--accent); }
+.player__scrubber { flex: 1 1 200px; min-width: 120px; accent-color: var(--panel-text); }
 .player__field { display: flex; flex-direction: column; font-size: 0.65rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
 
 .player button, .player select, .player input[type="date"] {
   font: inherit;
   font-size: 0.9rem;
   color: var(--panel-text);
-  background: rgba(128, 128, 140, 0.18);
-  border: 1px solid transparent;
-  border-radius: 8px;
+  background: transparent;
+  border: 1px solid var(--panel-border);
+  border-radius: 0.5rem;
   padding: 0.35rem 0.7rem;
   cursor: pointer;
 }
-.player button:hover, .player select:hover { border-color: var(--accent); }
-.player__play { background: var(--gradient) !important; color: #1a0b10 !important; min-width: 2.6rem; }
+.player button:hover, .player select:hover { background: rgba(128, 128, 140, 0.18); }
+.player__play { background: var(--invert-bg) !important; color: var(--invert-fg) !important; min-width: 2.6rem; }
 
 @media (max-width: 600px) {
   .player__card { min-width: 0; right: 1rem; }

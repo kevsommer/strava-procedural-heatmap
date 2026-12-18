@@ -5,25 +5,18 @@
   height: 100vh;
   justify-content: center;
   align-items: center;
-  gap: 1.2rem;
-  background: var(--bg);
-  color: var(--text);
+  gap: 1rem;
+  background: var(--background);
+  color: var(--foreground);
 }
-
 .c-loading__spinner {
-  width: 4.5rem;
-  height: 4.5rem;
+  width: 1.75rem;
+  height: 1.75rem;
   border-radius: 50%;
-  background: conic-gradient(from 0deg, #ffb347, #ff5a5f, #c64bff 70%, transparent 360deg);
-  mask: radial-gradient(circle, transparent 55%, black 56%);
-  -webkit-mask: radial-gradient(circle, transparent 55%, black 56%);
-  animation: c-loading-rotate 1s linear infinite;
+  border: 2px solid var(--border);
+  border-top-color: var(--foreground);
+  animation: c-loading-rotate 0.8s linear infinite;
 }
-
-.c-loading__message { margin: 0; font-size: 1.1rem; font-weight: 600; }
-.c-loading__detail { margin: -0.6rem 0 0; color: var(--muted); font-size: 0.9rem; }
-
-@keyframes c-loading-rotate {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
-}
+.c-loading__message { margin: 0; font-size: 0.95rem; font-weight: 500; }
+.c-loading__detail { margin: -0.5rem 0 0; color: var(--muted-foreground); font-size: 0.85rem; }
+@keyframes c-loading-rotate { to { transform: rotate(360deg); } }

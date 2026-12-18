@@ -14,12 +14,12 @@ const OSM = {
   attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
 };
 const COLOURS = [
-  { name: "Ember", value: "#ff7a45" },
-  { name: "Coral", value: "#ff5a5f" },
-  { name: "Amber", value: "#ffb347" },
-  { name: "Sky", value: "#4cc9f0" },
-  { name: "Mint", value: "#4ade80" },
-  { name: "Violet", value: "#c084fc" },
+  { name: "Sky", value: "#38bdf8" },
+  { name: "Blue", value: "#3b82f6" },
+  { name: "Emerald", value: "#34d399" },
+  { name: "Amber", value: "#fbbf24" },
+  { name: "Rose", value: "#fb7185" },
+  { name: "White", value: "#fafafa" },
 ];
 
 const MAP_STYLES = {
@@ -36,7 +36,7 @@ const Player = ({ activities, onExit }: { activities: Activity[]; onExit?: () =>
   const [speedIndex, setSpeedIndex] = useState(1);
   const [mapStyle, setMapStyle] = useState<MapStyleKey>("dark");
   const [follow, setFollow] = useState(true);
-  const [look, setLook] = useState<RouteStyle>({ color: "#ff7a45", weight: 2, opacity: 0.35 });
+  const [look, setLook] = useState<RouteStyle>({ color: "#38bdf8", weight: 2, opacity: 0.4 });
   const [showSettings, setShowSettings] = useState(false);
 
   const speed = SPEEDS[speedIndex];
@@ -106,7 +106,7 @@ const Player = ({ activities, onExit }: { activities: Activity[]; onExit?: () =>
         className="player__map"
       >
         <TileLayer key={mapStyle} url={tiles.url} attribution={tiles.attribution} className={tiles.className} />
-        <RouteLayer activities={activities} count={count} style={look} follow={follow} />
+        <RouteLayer activities={activities} count={count} style={look} follow={follow} highlight={mapStyle === "dark" ? "#ffffff" : "#09090b"} />
       </MapContainer>
 
       <div className="player__card">

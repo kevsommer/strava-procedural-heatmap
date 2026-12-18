@@ -15,13 +15,15 @@ interface Props {
   count: number;
   style: RouteStyle;
   follow: boolean;
+  /** colour of the newest run */
+  highlight: string;
 }
 
 /**
  * Draws the routes straight onto Leaflet instead of through React components,
  * so stepping through thousands of runs only adds or removes a few lines.
  */
-const RouteLayer = ({ activities, count, style, follow }: Props) => {
+const RouteLayer = ({ activities, count, style, follow, highlight }: Props) => {
   const map = useMap();
   const lines = useRef<L.Polyline[]>([]);
   const group = useRef<L.LayerGroup>();
@@ -62,7 +64,7 @@ const RouteLayer = ({ activities, count, style, follow }: Props) => {
     if (previous > 0 && previous <= lines.current.length) lines.current[previous - 1].setStyle(past(style));
     const latest = lines.current[count - 1];
     if (latest) {
-      latest.setStyle({ color: "#ffffff", weight: style.weight + 2, opacity: 1 });
+      latest.setStyle({ color: highlight, weight: style.weight + 2, opacity: 1 });
       latest.bringToFront();
       if (follow) {
         const bounds = latest.getBounds();
@@ -73,14 +75,14 @@ const RouteLayer = ({ activities, count, style, follow }: Props) => {
       }
     }
     shown.current = count;
-  }, [activities, count, map, follow]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [activities, count, map, follow, highlight]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // restyle everything when the look changes
   useEffect(() => {
     lines.current.forEach((line, i) => {
-      line.setStyle(i === lines.current.length - 1 ? { color: "#ffffff", weight: style.weight + 2, opacity: 1 } : past(style));
+      line.setStyle(i === lines.current.length - 1 ? { color: highlight, weight: style.weight + 2, opacity: 1 } : past(style));
     });
-  }, [style]);
+  }, [style, highlight]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return null;
 };

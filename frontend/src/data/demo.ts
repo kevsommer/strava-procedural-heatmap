@@ -1,4 +1,5 @@
 import type { Activity, LatLng } from "../types";
+import { createNetwork, walkRoute } from "./routes";
 
 // Small seeded random generator, so the demo looks the same on every visit.
 function mulberry32(seed: number) {
@@ -11,42 +12,18 @@ function mulberry32(seed: number) {
   };
 }
 
-const HOMES: LatLng[] = [
-  [52.5163, 13.3777], // around the Tiergarten
-  [52.4934, 13.4234], // Kreuzberg
-  [52.5416, 13.4122], // Prenzlauer Berg
-];
+const BASE: LatLng = [52.5163, 13.3777]; // somewhere in central Berlin
+const NETWORK = createNetwork(115, 3, 0.4);
+// start streets, as offsets on the street network
+const HOMES: [number, number][] = [[0, 0], [13, -9], [-9, 11], [22, 8], [-20, -6]];
 
-function makeLoop(rand: () => number, home: LatLng, km: number): LatLng[] {
-  const stepM = 110;
-  const steps = Math.round((km * 1000) / stepM);
+function makeRoute(rand: () => number, home: [number, number], km: number): LatLng[] {
   const mPerDegLat = 111_320;
-  const mPerDegLng = mPerDegLat * Math.cos((home[0] * Math.PI) / 180);
-
-  // Walk along a street grid (rotated a bit, like most cities): go straight,
-  // turn 90° now and then, and head back towards home in the second half.
-  const gridAngle = 0.35;
-  let dir = Math.floor(rand() * 4);
-  let x = 0; // metres east of home
-  let y = 0; // metres north of home
-  const points: LatLng[] = [[home[0], home[1]]];
-  for (let i = 0; i < steps; i++) {
-    if (i > 2 && rand() < 0.16) {
-      const left = (dir + 1) % 4;
-      const right = (dir + 3) % 4;
-      if (i > steps / 2) {
-        const dist = (d: number) => Math.hypot(x + Math.cos(gridAngle + (d * Math.PI) / 2) * stepM, y + Math.sin(gridAngle + (d * Math.PI) / 2) * stepM);
-        dir = dist(left) < dist(right) ? left : right;
-      } else {
-        dir = rand() < 0.5 ? left : right;
-      }
-    }
-    const a = gridAngle + (dir * Math.PI) / 2;
-    x += Math.cos(a) * stepM + (rand() - 0.5) * 6;
-    y += Math.sin(a) * stepM + (rand() - 0.5) * 6;
-    points.push([home[0] + y / mPerDegLat, home[1] + x / mPerDegLng]);
-  }
-  return points;
+  const mPerDegLng = mPerDegLat * Math.cos((BASE[0] * Math.PI) / 180);
+  return walkRoute(NETWORK, rand, home, km * 1000).map(([x, y]) => [
+    BASE[0] + (y + (rand() - 0.5) * 3) / mPerDegLat, // a little GPS noise
+    BASE[1] + (x + (rand() - 0.5) * 3) / mPerDegLng,
+  ]);
 }
 
 /** Roughly three years of made-up runs, about 3 a week. */
@@ -75,7 +52,7 @@ export function makeDemoActivities(): Activity[] {
       start: iso,
       distance: Math.round(km * 1000),
       movingTime: Math.round(km * pace * 60),
-      points: makeLoop(rand, HOMES[Math.floor(rand() * HOMES.length)], km),
+      points: makeRoute(rand, HOMES[Math.floor(rand() * HOMES.length)], km),
     });
   }
   return activities;
