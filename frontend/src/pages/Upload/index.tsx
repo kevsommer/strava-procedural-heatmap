@@ -35,12 +35,14 @@ const Upload = () => {
 
   return (
     <div className="c-upload">
-      <h1>Upload your Strava export</h1>
-      <p>
-        Your files stay in your browser and are never uploaded anywhere. Request your archive at Strava under
-        Settings → My Account → <em>Download or Delete Your Account</em> → Get Started → Request Your Archive. It arrives by email as a
-        .zip file.
-      </p>
+      <h1>Bring your runs</h1>
+      <p className="c-upload__lead">Drop in your Strava export and watch every run draw itself. Everything is read right here in your browser,
+        so nothing is uploaded anywhere.</p>
+      <ol className="c-upload__how">
+        <li>In Strava open <strong>Settings → My Account → Download or Delete Your Account</strong>.</li>
+        <li>Choose <strong>Get Started</strong>, then <strong>Request Your Archive</strong>.</li>
+        <li>Strava emails you a .zip. Drop it below. Large archives can take a moment to read.</li>
+      </ol>
 
       <div
         className={`c-upload__drop${dragging ? " c-upload__drop--active" : ""}`}
@@ -49,12 +51,12 @@ const Upload = () => {
         onDrop={(e) => { e.preventDefault(); setDragging(false); load([...e.dataTransfer.files]); }}
       >
         {progress ? (
-          <p>Reading runs… {progress[0]} of {progress[1]}</p>
+          <p>Reading your runs… {progress[0]} of {progress[1]}</p>
         ) : (
           <>
-            <p>Drop the .zip here, or</p>
+            <p>Drop your .zip here, or</p>
             <button onClick={() => input.current?.click()}>Choose files</button>
-            <small>You can also pick loose .gpx, .tcx or .fit files (also as .gz).</small>
+            <small>Loose .gpx, .tcx and .fit files work too (also as .gz).</small>
           </>
         )}
         <input
@@ -68,7 +70,7 @@ const Upload = () => {
       </div>
 
       {message && <p className="c-upload__error">{message}</p>}
-      <Link to="/">Back</Link>
+      <Link to="/">Back to start</Link>
     </div>
   );
 };

@@ -17,20 +17,25 @@
   align-items: center;
   gap: 0.6rem;
   padding: 2.5rem 1rem;
-  border: 2px dashed rgba(255, 192, 203, 0.6);
+  border: 2px dashed rgba(76, 201, 240, 0.55);
   border-radius: 14px;
 }
 
 .c-upload__drop--active {
-  background: rgba(255, 192, 203, 0.12);
+  background: rgba(76, 201, 240, 0.1);
 }
 
 .c-upload__drop button {
-  background-color: pink;
-  color: #213547;
+  background: var(--gradient);
+  color: #1a0b10;
   font-weight: bold;
 }
 
+.c-upload h1 { margin: 0; }
+.c-upload__lead { color: #d5daea; margin: 0; }
+.c-upload__how { text-align: left; color: var(--muted); line-height: 1.7; margin: 0 auto; padding-left: 1.2rem; }
+.c-upload__how strong { color: var(--text); font-weight: 600; }
+
 .c-upload__error {
-  color: #ff6b6b;
+  color: #ff7b80;
 }

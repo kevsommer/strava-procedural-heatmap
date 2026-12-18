@@ -2,17 +2,16 @@
   position: fixed;
   inset: 0;
   font-family: Inter, system-ui, sans-serif;
-  --panel: rgba(18, 18, 22, 0.82);
-  --panel-text: #f4f4f6;
-  --muted: #9a9aa6;
-  --accent: #ff6a1a;
+  --panel: rgba(12, 18, 36, 0.84);
+  --panel-text: #f3f5fb;
+  --muted: #98a2bd;
 }
 .player--light, .player--osm {
-  --panel: rgba(255, 255, 255, 0.88);
-  --panel-text: #1b1b20;
-  --muted: #6a6a76;
+  --panel: rgba(255, 255, 255, 0.9);
+  --panel-text: #141a2e;
+  --muted: #5d6783;
 }
-.player__map { position: absolute; inset: 0; background: #1b1b20; }
+.player__map { position: absolute; inset: 0; background: #0a0f1f; }
 .player--light .player__map, .player--osm .player__map { background: #e8e8ea; }
 
 .player__card, .player__bar, .player__settings, .player__top-right {
@@ -64,7 +63,7 @@
   cursor: pointer;
 }
 .player button:hover, .player select:hover { border-color: var(--accent); }
-.player__play { background: var(--accent) !important; color: #fff !important; min-width: 2.6rem; }
+.player__play { background: var(--gradient) !important; color: #1a0b10 !important; min-width: 2.6rem; }
 
 @media (max-width: 600px) {
   .player__card { min-width: 0; right: 1rem; }
@@ -74,3 +73,10 @@
 
 .tiles--dark { filter: invert(1) hue-rotate(180deg) brightness(0.85) contrast(0.9) saturate(0.4); }
 .tiles--light { filter: grayscale(1) brightness(1.05) contrast(0.9); }
+
+.player__swatches { display: flex; gap: 0.4rem; }
+.player__swatches button {
+  width: 1.5rem; height: 1.5rem; padding: 0; border-radius: 50%;
+  border: 2px solid transparent;
+}
+.player__swatches button[aria-pressed="true"] { border-color: var(--panel-text); }

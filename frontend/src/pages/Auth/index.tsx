@@ -24,7 +24,7 @@ const Auth = () => {
     }
   }, [setAuthToken, setExpiresAt]);
 
-  return <Loading />;
+  return <Loading messages={["Signing you in…", "Checking your pass at the start line…"]} />;
 };
 
 export default Auth;

@@ -81,7 +81,7 @@ function App() {
   ]);
 
   return (
-    <div className="App" style={{ width: "100vw" }}>
+    <div className="App" style={{ width: "100%" }}>
       <AuthContext.Provider
         value={{
           authToken,

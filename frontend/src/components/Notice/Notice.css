@@ -1,0 +1,19 @@
+.c-notice {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  box-sizing: border-box;
+  background: radial-gradient(ellipse at 50% 0%, rgba(255, 90, 95, 0.16), transparent 60%), var(--bg);
+}
+.c-notice__box {
+  max-width: 520px;
+  padding: 2rem;
+  border-radius: 18px;
+  background: var(--card);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  text-align: center;
+}
+.c-notice h1 { margin: 0 0 0.8rem; font-size: 1.6rem; }
+.c-notice__text { color: #d5daea; line-height: 1.6; }
+.c-notice__actions { margin-top: 1.4rem; display: flex; gap: 1.2rem; justify-content: center; align-items: center; flex-wrap: wrap; }

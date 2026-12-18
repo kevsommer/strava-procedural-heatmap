@@ -16,7 +16,7 @@ const Code = () => {
     }
   }, [authToken, setAuthToken, setExpiresAt]);
 
-  return <Loading />;
+  return <Loading messages={["Taking you to Strava…", "Tying shoelaces…"]} />;
 };
 
 export default Code;

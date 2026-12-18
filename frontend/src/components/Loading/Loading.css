@@ -1,29 +1,29 @@
 .c-loading {
   display: flex;
+  flex-direction: column;
   width: 100vw;
   height: 100vh;
   justify-content: center;
   align-items: center;
-
-  .c-loading__spinner {
-    width: 10vw;
-    height: 10vw;
-    margin: auto;
-    border-radius: 50%;
-    background: conic-gradient(pink, transparent 360deg);
-    mask: radial-gradient(circle, transparent 50%, black 51%);
-    -webkit-mask: radial-gradient(circle, transparent 50%, black 51%);
-    animation: rotate 1s linear infinite;
-  }
+  gap: 1.2rem;
+  background: var(--bg);
+  color: var(--text);
 }
 
+.c-loading__spinner {
+  width: 4.5rem;
+  height: 4.5rem;
+  border-radius: 50%;
+  background: conic-gradient(from 0deg, #ffb347, #ff5a5f, #c64bff 70%, transparent 360deg);
+  mask: radial-gradient(circle, transparent 55%, black 56%);
+  -webkit-mask: radial-gradient(circle, transparent 55%, black 56%);
+  animation: c-loading-rotate 1s linear infinite;
+}
 
+.c-loading__message { margin: 0; font-size: 1.1rem; font-weight: 600; }
+.c-loading__detail { margin: -0.6rem 0 0; color: var(--muted); font-size: 0.9rem; }
 
-@keyframes rotate {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
+@keyframes c-loading-rotate {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
 }

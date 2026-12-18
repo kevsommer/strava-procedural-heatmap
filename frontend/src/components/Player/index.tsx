@@ -13,6 +13,15 @@ const OSM = {
   url: "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
   attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
 };
+const COLOURS = [
+  { name: "Ember", value: "#ff7a45" },
+  { name: "Coral", value: "#ff5a5f" },
+  { name: "Amber", value: "#ffb347" },
+  { name: "Sky", value: "#4cc9f0" },
+  { name: "Mint", value: "#4ade80" },
+  { name: "Violet", value: "#c084fc" },
+];
+
 const MAP_STYLES = {
   dark: { label: "Dark", ...OSM, className: "tiles--dark" },
   light: { label: "Light", ...OSM, className: "tiles--light" },
@@ -27,7 +36,7 @@ const Player = ({ activities, onExit }: { activities: Activity[]; onExit?: () =>
   const [speedIndex, setSpeedIndex] = useState(1);
   const [mapStyle, setMapStyle] = useState<MapStyleKey>("dark");
   const [follow, setFollow] = useState(true);
-  const [look, setLook] = useState<RouteStyle>({ color: "#ff6a1a", weight: 2, opacity: 0.35 });
+  const [look, setLook] = useState<RouteStyle>({ color: "#ff7a45", weight: 2, opacity: 0.35 });
   const [showSettings, setShowSettings] = useState(false);
 
   const speed = SPEEDS[speedIndex];
@@ -137,7 +146,19 @@ const Player = ({ activities, onExit }: { activities: Activity[]; onExit?: () =>
             </select>
           </label>
           <label>Line colour
-            <input type="color" value={look.color} onChange={(e) => setLook({ ...look, color: e.target.value })} />
+            <span className="player__swatches">
+              {COLOURS.map((c) => (
+                <button
+                  key={c.value}
+                  title={c.name}
+                  aria-label={c.name}
+                  aria-pressed={look.color === c.value}
+                  style={{ background: c.value }}
+                  onClick={() => setLook({ ...look, color: c.value })}
+                />
+              ))}
+              <input type="color" value={look.color} aria-label="Custom colour" onChange={(e) => setLook({ ...look, color: e.target.value })} />
+            </span>
           </label>
           <label>Line width
             <input type="range" min={1} max={6} step={0.5} value={look.weight} onChange={(e) => setLook({ ...look, weight: +e.target.value })} />
