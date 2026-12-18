@@ -10,6 +10,7 @@ import Map from "./pages/Map";
 import Auth from "./pages/Auth";
 import Code from "./pages/Code";
 import Landing from "./pages/Landing";
+import Demo from "./pages/Demo";
 
 function App() {
   const [authToken, setAuthToken] = useState("");
@@ -63,6 +64,10 @@ function App() {
           return <Auth />;
         }
       },
+    },
+    {
+      path: "/demo",
+      element: <Demo />,
     },
     {
       path: "/code",

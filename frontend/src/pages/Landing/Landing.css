@@ -14,3 +14,16 @@
   font-size: large;
   background-color: pink;
 }
+
+.c-landing-page__actions {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.c-landing-page__button--secondary {
+  background-color: transparent;
+  border: 1px solid pink;
+  color: inherit;
+}

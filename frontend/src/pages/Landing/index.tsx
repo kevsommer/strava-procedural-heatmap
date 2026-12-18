@@ -8,11 +8,14 @@ const Landing = () => {
       <p>
         This page can be used to generate a procedurally rendered heatmap from your Strava activities.
       </p>
-      <RouterLink to="/code">
-        <button className="c-landing-page__button">
-          Connect with Strava
-        </button>
-      </RouterLink>
+      <div className="c-landing-page__actions">
+        <RouterLink to="/code">
+          <button className="c-landing-page__button">Connect with Strava</button>
+        </RouterLink>
+        <RouterLink to="/demo">
+          <button className="c-landing-page__button c-landing-page__button--secondary">Try the demo</button>
+        </RouterLink>
+      </div>
     </div>
   );
 };
