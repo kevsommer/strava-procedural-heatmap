@@ -24,9 +24,9 @@ const Map = () => {
 
     const fetchActivitiesPage = (page: number) => {
       axios
-        .get("https://www.strava.com/api/v3/activities", {
+        .get("https://www.strava.com/api/v3/athlete/activities", {
+          headers: { Authorization: `Bearer ${authToken}` },
           params: {
-            access_token: authToken,
             per_page: 200,
             page: page,
           },
